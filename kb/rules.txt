@@ -1,0 +1,21 @@
+# Knowledge base: Mamdani IF-THEN rules (INITIAL DRAFT, to be reviewed against guidelines / an expert)
+# Syntax:  IF <var> is [not] <term> (AND|OR) ... THEN <out> is <term> [w=0.0-1.0]
+# AND = min, OR = max, NOT = 1 - mu. AND binds tighter than OR.
+R01: IF whtr is appropriate AND bmi_percentile is normal AND sbp is normal THEN risk is low
+R02: IF whtr is appropriate AND bmi_percentile is normal AND lifestyle is good THEN risk is low
+R03: IF whtr is borderline AND bmi_percentile is normal THEN risk is medium [w=0.6]
+R04: IF whtr is borderline AND bmi_percentile is overweight THEN risk is medium
+R05: IF whtr is high AND bmi_percentile is overweight THEN risk is medium
+R06: IF whtr is high AND sbp is high THEN risk is high
+R07: IF whtr is very_high THEN risk is high
+R08: IF bmi_percentile is obese AND sbp is high THEN risk is high
+R09: IF bmi_percentile is obese AND dbp is high THEN risk is high
+R10: IF sbp is very_high OR dbp is high THEN risk is high [w=0.9]
+R11: IF bmi_percentile is obese AND lifestyle is poor THEN risk is high
+R12: IF bmi_percentile is overweight AND lifestyle is poor THEN risk is medium
+R13: IF sbp is high AND dbp is elevated THEN risk is medium
+R14: IF whtr is appropriate AND sbp is high THEN risk is medium
+R15: IF lifestyle is poor AND whtr is high THEN risk is high [w=0.8]
+R16: IF bmi_percentile is normal AND whtr is appropriate AND sbp is low THEN risk is low
+R17: IF bmi_percentile is obese AND whtr is not appropriate THEN risk is high
+R18: IF whtr is borderline AND sbp is normal AND lifestyle is good THEN risk is low [w=0.5]

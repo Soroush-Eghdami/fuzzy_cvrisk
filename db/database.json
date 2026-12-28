@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "bmi_percentile": {
+      "label": "BMI-for-age percentile", "unit": "percentile",
+      "universe": [0, 100, 1],
+      "terms": {
+        "normal":     {"mf": "trapmf", "params": [0, 0, 80, 88]},
+        "overweight": {"mf": "trimf",  "params": [82, 90, 97]},
+        "obese":      {"mf": "trapmf", "params": [92, 97, 100, 100]}
+      }
+    },
+    "whtr": {
+      "label": "Waist-to-height ratio", "unit": "ratio",
+      "universe": [0.30, 0.80, 0.001],
+      "terms": {
+        "appropriate": {"mf": "trapmf", "params": [0.30, 0.30, 0.46, 0.51]},
+        "borderline":  {"mf": "trimf",  "params": [0.47, 0.50, 0.55]},
+        "high":        {"mf": "trimf",  "params": [0.52, 0.56, 0.60]},
+        "very_high":   {"mf": "trapmf", "params": [0.57, 0.61, 0.80, 0.80]}
+      }
+    },
+    "sbp": {
+      "label": "Systolic blood pressure (adolescents)", "unit": "mmHg",
+      "universe": [70, 140, 0.1],
+      "terms": {
+        "low":       {"mf": "trapmf", "params": [70, 70, 86, 92]},
+        "normal":    {"mf": "trimf",  "params": [86, 95, 105]},
+        "high":      {"mf": "trimf",  "params": [95, 108, 115]},
+        "very_high": {"mf": "trapmf", "params": [110, 118, 140, 140]}
+      }
+    },
+    "dbp": {
+      "label": "Diastolic blood pressure (adolescents)", "unit": "mmHg",
+      "universe": [40, 110, 0.1],
+      "terms": {
+        "normal":   {"mf": "trapmf", "params": [40, 40, 65, 75]},
+        "elevated": {"mf": "trimf",  "params": [70, 78, 86]},
+        "high":     {"mf": "trapmf", "params": [80, 90, 110, 110]}
+      }
+    },
+    "lifestyle": {
+      "label": "Lifestyle score (0 = poor, 10 = healthy)", "unit": "score",
+      "universe": [0, 10, 0.05],
+      "terms": {
+        "poor":    {"mf": "trapmf", "params": [0, 0, 2, 4.5]},
+        "average": {"mf": "trimf",  "params": [3, 5, 7]},
+        "good":    {"mf": "trapmf", "params": [5.5, 8, 10, 10]}
+      }
+    }
+  },
+  "outputs": {
+    "risk": {
+      "label": "Cardiometabolic risk", "unit": "score",
+      "universe": [0, 100, 0.5],
+      "terms": {
+        "low":    {"mf": "trapmf", "params": [0, 0, 20, 40]},
+        "medium": {"mf": "trimf",  "params": [25, 50, 75]},
+        "high":   {"mf": "trapmf", "params": [60, 80, 100, 100]}
+      }
+    }
+  }
+}
