@@ -1,0 +1,15 @@
+# local environment and generated files
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+figures/
+
+# local notes and generated exports
+build_main_project.md
+fuzzy_cvrisk.html
+
+# OS files
+.DS_Store
+Thumbs.db
