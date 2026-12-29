@@ -5,6 +5,30 @@ from typing import Dict, List, Optional
 import numpy as np
 
 
+def defuzzify(universe, mu, method="centroid"):
+    # crisp value from an aggregated output curve
+    universe = np.asarray(universe, float)
+    mu = np.asarray(mu, float)
+    total = mu.sum()
+    if total <= 0:
+        return None
+
+    if method == "centroid":
+        return float((universe * mu).sum() / total)
+    if method == "bisector":
+        cumulative = np.cumsum(mu)
+        half = cumulative[-1] / 2
+        return float(universe[np.searchsorted(cumulative, half)])
+    if method in ("mom", "som", "lom"):
+        peak = universe[np.isclose(mu, mu.max(), atol=1e-9)]
+        if method == "mom":
+            return float(peak.mean())
+        return float(peak.min() if method == "som" else peak.max())
+    raise ValueError(f"unknown defuzzification method '{method}'")
+
+METHODS = ("centroid", "bisector", "mom", "som", "lom")
+
+
 @dataclass
 class Result:
     score: Optional[float]
@@ -17,6 +41,9 @@ class Result:
     def top_rules(self, n=3):
         fired = [(rule_id, strength) for rule_id, strength in self.firing.items() if strength > 0]
         return sorted(fired, key=lambda item: -item[1])[:n]
+
+    def score_with(self, method):
+        return defuzzify(self.universe, self.aggregated, method)
 
 
 class MamdaniSystem:
@@ -38,7 +65,7 @@ class MamdaniSystem:
             best = max(best, min(values))
         return best * rule.weight
 
-    def infer(self, values):
+    def infer(self, values, method="centroid"):
         missing = set(self.inputs) - set(values)
         if missing:
             raise ValueError(f"Missing inputs: {sorted(missing)}")
@@ -58,8 +85,7 @@ class MamdaniSystem:
                 aggregated = np.maximum(aggregated, clipped)
                 out_degrees[rule.out_term] = max(out_degrees[rule.out_term], strength)
 
-        area = aggregated.sum()
-        score = float((universe * aggregated).sum() / area) if area > 0 else None
+        score = defuzzify(universe, aggregated, method)
         return Result(score, fuzzified, firing, out_degrees, aggregated, universe)
 
     @staticmethod
@@ -71,3 +97,19 @@ class MamdaniSystem:
         if score < cuts[1]:
             return "medium", "Lifestyle counselling and re-measure within a few months."
         return "high", "Recommend clinical evaluation and a structured prevention plan."
+
+
+class SugenoSystem:
+    # zero-order Sugeno comparison: each output term has a crisp center
+    def __init__(self, mamdani, centers=None):
+        self.mamdani = mamdani
+        self.centers = centers or {"low": 20.0, "medium": 50.0, "high": 85.0}
+
+    def score(self, values):
+        result = self.mamdani.infer(values)
+        weights = {rule.id: result.firing[rule.id] for rule in self.mamdani.rules}
+        total = sum(weights.values())
+        if total <= 0:
+            return None
+        return float(sum(weights[rule.id] * self.centers[rule.out_term]
+                         for rule in self.mamdani.rules) / total)

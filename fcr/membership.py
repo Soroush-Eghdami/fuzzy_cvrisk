@@ -54,6 +54,22 @@ def gaussmf(x, mean, sigma):
     return _finish(y, scalar)
 
 
+def gbellmf(x, a, b, c):
+    # generalized bell: flat top grows with b
+    if a <= 0 or b <= 0:
+        raise ValueError("gbellmf needs a > 0 and b > 0")
+    x, scalar = _prepare(x)
+    y = 1.0 / (1.0 + np.abs((x - c) / a) ** (2 * b))
+    return _finish(y, scalar)
+
+
+def sigmf(x, a, c):
+    # smooth step; c is the 0.5 point and a is the slope
+    x, scalar = _prepare(x)
+    y = 1.0 / (1.0 + np.exp(-a * (x - c)))
+    return _finish(y, scalar)
+
+
 def alpha_cut(universe, mu, alpha):
     # crisp interval where membership is at least alpha
     universe = np.asarray(universe, dtype=float)
